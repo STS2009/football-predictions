@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results & P&L | AI Football Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        main.container { padding-top: 2rem; padding-bottom: 4rem; }
+        .page-head { margin-bottom: 2rem; }
+        .page-head h1 { font-size: 2.2rem; line-height: 1.2; margin-bottom: .4rem; }
+        .page-head p { color: var(--text-secondary); max-width: 780px; }
+        .kpi-grid {
+            display: grid; gap: 1rem; margin-bottom: 1.75rem;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        }
+        .kpi {
+            background: var(--bg-glass); border: 1px solid var(--border-glass);
+            border-radius: 16px; padding: 1.1rem 1.2rem; backdrop-filter: blur(12px);
+        }
+        .kpi .k-label { font-size: .72rem; letter-spacing: .09em; text-transform: uppercase; color: var(--text-secondary); }
+        .kpi .k-value { font-size: 1.65rem; font-weight: 800; margin-top: .25rem; }
+        .kpi .k-sub { font-size: .78rem; color: var(--text-secondary); margin-top: .15rem; }
+        .pos { color: var(--accent-3); }
+        .neg { color: var(--accent-error); }
+        .flat { color: var(--text-primary); }
+        .panel {
+            background: var(--bg-glass); border: 1px solid var(--border-glass);
+            border-radius: 18px; padding: 1.4rem; margin-bottom: 1.5rem; backdrop-filter: blur(12px);
+            overflow: hidden;
+        }
+        .panel h2 { font-size: 1.05rem; letter-spacing: .02em; margin-bottom: 1rem; color: var(--text-primary); }
+        .panel h2 span { color: var(--text-secondary); font-weight: 400; font-size: .85rem; }
+        .chart-wrap { width: 100%; overflow-x: auto; }
+        svg.equity { display: block; width: 100%; height: 280px; min-width: 520px; }
+        .table-scroll { max-height: 520px; overflow: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+        th, td { padding: .55rem .6rem; text-align: right; white-space: nowrap; }
+        th:first-child, td:first-child, td.l, th.l { text-align: left; }
+        thead th {
+            position: sticky; top: 0; background: rgba(17, 20, 31, .96);
+            font-size: .72rem; text-transform: uppercase; letter-spacing: .07em;
+            color: var(--text-secondary); font-weight: 600; z-index: 1;
+            border-bottom: 1px solid var(--border-glass);
+        }
+        tbody tr { border-bottom: 1px solid rgba(255, 255, 255, .04); }
+        tbody tr:hover { background: rgba(255, 255, 255, .03); }
+        td.muted { color: var(--text-secondary); }
+        .tip {
+            display: inline-block; min-width: 30px; text-align: center;
+            padding: .1rem .45rem; border-radius: 7px; font-weight: 700; font-size: .78rem;
+            background: rgba(59, 130, 246, .18); color: #93c5fd;
+        }
+        .res-win { color: var(--accent-3); font-weight: 700; }
+        .res-loss { color: var(--accent-error); font-weight: 700; }
+        .note { color: var(--text-secondary); font-size: .8rem; line-height: 1.65; }
+        .note strong { color: var(--text-primary); }
+        .empty { color: var(--text-secondary); padding: .5rem 0; }
+        .balances { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+        @media (max-width: 640px) {
+            .page-head h1 { font-size: 1.6rem; }
+            .kpi .k-value { font-size: 1.35rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="background-glow"></div>
+    <div class="background-glow glow-2"></div>
+
+    <header class="glass-header">
+        <div class="container header-content">
+            <a href="index.html" class="logo" style="text-decoration:none;color:inherit;">
+                <span class="gradient-text">Predict</span>ML
+            </a>
+            <nav>
+                <a href="index.html" class="nav-link">Today's Matches</a>
+                <a href="results.html" class="nav-link active">Results &amp; P&amp;L</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="page-head">
+            <h1>Results &amp; <span class="gradient-text">Profitability</span></h1>
+            <p>Every graded pick from the model, settled at <strong>1 unit flat stake</strong> on the closing 1X2 prices the bot captured. Profit is in units, so 10 units = 10% of bankroll per bet.</p>
+        </div>
+
+        <div class="kpi-grid" id="kpis"></div>
+
+        <section class="panel">
+            <h2>Bankroll curve <span id="curve-sub"></span></h2>
+            <div class="chart-wrap"><div id="chart"></div></div>
+        </section>
+
+        <section class="panel">
+            <h2>By month <span>profit in units</span></h2>
+            <div id="by-month"></div>
+        </section>
+
+        <section class="panel">
+            <h2>By market <span>how each tip type actually pays</span></h2>
+            <div id="by-market"></div>
+        </section>
+
+        <div class="balances">
+            <section class="panel">
+                <h2>Best &amp; worst leagues <span>min. 3 settled bets</span></h2>
+                <div id="by-league"></div>
+            </section>
+
+            <section class="panel">
+                <h2>Method <span>read this before trusting the number</span></h2>
+                <p class="note" id="method"></p>
+            </section>
+        </div>
+
+        <section class="panel">
+            <h2>Settled bets <span id="log-count"></span></h2>
+            <div class="table-scroll" id="log"></div>
+        </section>
+
+        <p class="note" style="text-align:center; margin-top: 1rem;">
+            Predictions are statistical estimates. Not financial advice.
+        </p>
+    </main>
+
+    <script src="results.js"></script>
+</body>
+</html>
